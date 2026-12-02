@@ -46,6 +46,33 @@ Claim validation does **not** authenticate a token or verify its signature.
 Validate already-trusted claims; do not treat decoding an untrusted JWT as
 authentication.
 
+## Development
+
+Install [mise](https://mise.jdx.dev/getting-started.html), then install the
+toolchain pinned in `mise.toml`, including the native Trellis **1.8.0** CLI:
+
+```sh
+mise install
+mise exec -- just
+```
+
+With mise activated in your shell, use `just` directly; otherwise prefix commands
+with `mise exec --`.
+
+| Command | Task |
+|---------|------|
+| `just build` | Build for Erlang and JavaScript |
+| `just test` | Run tests on Erlang and Node.js |
+| `just format` | Format Gleam source and tests |
+| `just format-check` | Check formatting without changing files |
+| `just check` | Type-check both targets |
+| `just docs` | Generate API docs in `build/dev/docs/signet` |
+| `just ci` | Run formatting checks, type-checking, and tests without auto-formatting |
+
+These recipes use Trellis's built-in Gleam tasks for the root library. The
+separate Astro site remains under `website/`; `just docs` generates API docs,
+not the website. Signet remains a git-commit dependency, not a Hex publication.
+
 ## Example
 
 ```gleam

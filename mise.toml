@@ -1,0 +1,7 @@
+[tools]
+gleam = "1.19.2"
+erlang = "28.5.0.5"
+node = "24.22.0"
+rebar = "3.28.0"
+just = "1.59.0"
+"github:tylerbutler/trellis" = "1.8.0"
