@@ -1,3 +1,11 @@
+alias b := build
+alias t := test
+alias f := format
+alias l := check
+alias c := clean
+alias pr := ci
+alias lint := check
+
 # List available development tasks.
 default:
     @just --list
@@ -28,3 +36,6 @@ docs:
 
 # Validate without modifying source formatting.
 ci: format-check check test
+# Remove build artifacts
+clean:
+    rm -rf build
