@@ -73,6 +73,12 @@ These recipes use Trellis's built-in Gleam tasks for the root library. The
 separate Astro site remains under `website/`; `just docs` generates API docs,
 not the website. Signet remains a git-commit dependency, not a Hex publication.
 
+Tests use [Unitest](https://hexdocs.pm/unitest/) and native Gleam `assert`
+expressions. `just test` runs the full suite on both Erlang and Node.js. For
+runner options such as a reproducible seed or test-name filtering, use
+`mise exec -- gleam test -- --seed 123` (add `--target javascript` before `--`
+for Node.js).
+
 ## Example
 
 ```gleam

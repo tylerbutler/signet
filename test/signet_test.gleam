@@ -1,15 +1,15 @@
 import gleam/dict
 import gleam/list
 import gleam/option
+import gleam/result
 import signet
 import signet/claims as claim_validation
 import signet/jwt
 import signet/types.{DocRead, DocWrite, SummaryRead, SummaryWrite}
-import startest
-import startest/expect
+import unitest
 
 pub fn main() -> Nil {
-  startest.run(startest.default_config())
+  unitest.main()
 }
 
 fn make_test_claims(
@@ -30,9 +30,12 @@ fn make_test_claims(
   )
 }
 
-fn assert_error_variant(result: Result(a, e), check: fn(e) -> Nil) -> Nil {
+fn assert_error_variant(result: Result(a, e), check: fn(e) -> b) -> Nil {
   case result {
-    Error(err) -> check(err)
+    Error(err) -> {
+      check(err)
+      Nil
+    }
     Ok(_) -> panic as "Expected Error, got Ok"
   }
 }
@@ -43,7 +46,7 @@ fn assert_error_variant(result: Result(a, e), check: fn(e) -> Nil) -> Nil {
 
 pub fn validate_expiration_valid_test() {
   let claims = make_test_claims("tenant", "doc", [DocRead], 2000)
-  jwt.validate_expiration(claims, 1500) |> expect.to_be_ok()
+  let assert True = result.is_ok(jwt.validate_expiration(claims, 1500))
 }
 
 pub fn validate_expiration_expired_test() {
@@ -51,14 +54,14 @@ pub fn validate_expiration_expired_test() {
   jwt.validate_expiration(claims, 1500)
   |> assert_error_variant(fn(err) {
     let assert claim_validation.TokenExpired(exp, current) = err
-    exp |> expect.to_equal(1000)
-    current |> expect.to_equal(1500)
+    let assert True = exp == 1000
+    let assert True = current == 1500
   })
 }
 
 pub fn validate_tenant_match_test() {
   let claims = make_test_claims("my-tenant", "doc", [DocRead], 2000)
-  jwt.validate_tenant(claims, "my-tenant") |> expect.to_be_ok()
+  let assert True = result.is_ok(jwt.validate_tenant(claims, "my-tenant"))
 }
 
 pub fn validate_tenant_mismatch_test() {
@@ -66,14 +69,14 @@ pub fn validate_tenant_mismatch_test() {
   jwt.validate_tenant(claims, "other-tenant")
   |> assert_error_variant(fn(err) {
     let assert claim_validation.TenantMismatch(token, request) = err
-    token |> expect.to_equal("my-tenant")
-    request |> expect.to_equal("other-tenant")
+    let assert True = token == "my-tenant"
+    let assert True = request == "other-tenant"
   })
 }
 
 pub fn validate_document_match_test() {
   let claims = make_test_claims("tenant", "my-doc", [DocRead], 2000)
-  jwt.validate_document(claims, "my-doc") |> expect.to_be_ok()
+  let assert True = result.is_ok(jwt.validate_document(claims, "my-doc"))
 }
 
 pub fn validate_document_mismatch_test() {
@@ -81,15 +84,15 @@ pub fn validate_document_mismatch_test() {
   jwt.validate_document(claims, "other-doc")
   |> assert_error_variant(fn(err) {
     let assert claim_validation.DocumentMismatch(token, request) = err
-    token |> expect.to_equal("my-doc")
-    request |> expect.to_equal("other-doc")
+    let assert True = token == "my-doc"
+    let assert True = request == "other-doc"
   })
 }
 
 pub fn validate_scope_present_test() {
   let claims = make_test_claims("tenant", "doc", [DocRead, DocWrite], 2000)
-  jwt.validate_scope(claims, DocRead) |> expect.to_be_ok()
-  jwt.validate_scope(claims, DocWrite) |> expect.to_be_ok()
+  let assert True = result.is_ok(jwt.validate_scope(claims, DocRead))
+  let assert True = result.is_ok(jwt.validate_scope(claims, DocWrite))
 }
 
 pub fn validate_scope_missing_test() {
@@ -97,49 +100,58 @@ pub fn validate_scope_missing_test() {
   jwt.validate_scope(claims, DocWrite)
   |> assert_error_variant(fn(err) {
     let assert claim_validation.MissingScope(required, _available) = err
-    required |> expect.to_equal(DocWrite)
+    let assert True = required == DocWrite
   })
 }
 
 pub fn has_scope_test() {
   let claims = make_test_claims("tenant", "doc", [DocRead, DocWrite], 2000)
-  jwt.has_scope(claims, DocRead) |> expect.to_be_true()
-  jwt.has_scope(claims, DocWrite) |> expect.to_be_true()
-  jwt.has_scope(claims, SummaryWrite) |> expect.to_be_false()
+  let assert True = jwt.has_scope(claims, DocRead)
+  let assert True = jwt.has_scope(claims, DocWrite)
+  let assert True = !jwt.has_scope(claims, SummaryWrite)
 }
 
 pub fn has_read_scope_test() {
-  make_test_claims("tenant", "doc", [DocRead], 2000)
-  |> jwt.has_read_scope
-  |> expect.to_be_true()
-  make_test_claims("tenant", "doc", [DocWrite], 2000)
-  |> jwt.has_read_scope
-  |> expect.to_be_false()
+  let assert True =
+    jwt.has_read_scope(make_test_claims("tenant", "doc", [DocRead], 2000))
+  let assert True =
+    !jwt.has_read_scope(make_test_claims("tenant", "doc", [DocWrite], 2000))
 }
 
 pub fn has_write_scope_test() {
-  make_test_claims("tenant", "doc", [DocWrite], 2000)
-  |> jwt.has_write_scope
-  |> expect.to_be_true()
-  make_test_claims("tenant", "doc", [DocRead], 2000)
-  |> jwt.has_write_scope
-  |> expect.to_be_false()
+  let assert True =
+    jwt.has_write_scope(make_test_claims("tenant", "doc", [DocWrite], 2000))
+  let assert True =
+    !jwt.has_write_scope(make_test_claims("tenant", "doc", [DocRead], 2000))
 }
 
 pub fn has_summary_write_scope_test() {
-  make_test_claims("tenant", "doc", [SummaryWrite], 2000)
-  |> jwt.has_summary_write_scope
-  |> expect.to_be_true()
-  make_test_claims("tenant", "doc", [DocWrite], 2000)
-  |> jwt.has_summary_write_scope
-  |> expect.to_be_false()
+  let assert True =
+    jwt.has_summary_write_scope(make_test_claims(
+      "tenant",
+      "doc",
+      [SummaryWrite],
+      2000,
+    ))
+  let assert True =
+    !jwt.has_summary_write_scope(make_test_claims(
+      "tenant",
+      "doc",
+      [DocWrite],
+      2000,
+    ))
 }
 
 pub fn validate_connection_claims_test() {
   let claims =
     make_test_claims("my-tenant", "my-doc", [DocRead, DocWrite], 2000)
-  jwt.validate_connection_claims(claims, "my-tenant", "my-doc", 1500)
-  |> expect.to_be_ok()
+  let assert True =
+    result.is_ok(jwt.validate_connection_claims(
+      claims,
+      "my-tenant",
+      "my-doc",
+      1500,
+    ))
 }
 
 pub fn validate_connection_claims_expired_test() {
@@ -162,7 +174,8 @@ pub fn validate_connection_claims_tenant_mismatch_test() {
 
 pub fn validate_read_access_test() {
   let claims = make_test_claims("tenant", "doc", [DocRead], 2000)
-  jwt.validate_read_access(claims, "tenant", "doc", 1500) |> expect.to_be_ok()
+  let assert True =
+    result.is_ok(jwt.validate_read_access(claims, "tenant", "doc", 1500))
 }
 
 pub fn validate_read_access_missing_scope_test() {
@@ -170,13 +183,14 @@ pub fn validate_read_access_missing_scope_test() {
   jwt.validate_read_access(claims, "tenant", "doc", 1500)
   |> assert_error_variant(fn(err) {
     let assert claim_validation.MissingScope(required, _) = err
-    required |> expect.to_equal(DocRead)
+    let assert True = required == DocRead
   })
 }
 
 pub fn validate_write_access_test() {
   let claims = make_test_claims("tenant", "doc", [DocRead, DocWrite], 2000)
-  jwt.validate_write_access(claims, "tenant", "doc", 1500) |> expect.to_be_ok()
+  let assert True =
+    result.is_ok(jwt.validate_write_access(claims, "tenant", "doc", 1500))
 }
 
 pub fn validate_write_access_missing_write_scope_test() {
@@ -184,34 +198,35 @@ pub fn validate_write_access_missing_write_scope_test() {
   jwt.validate_write_access(claims, "tenant", "doc", 1500)
   |> assert_error_variant(fn(err) {
     let assert claim_validation.MissingScope(required, _) = err
-    required |> expect.to_equal(DocWrite)
+    let assert True = required == DocWrite
   })
 }
 
 pub fn validate_summary_access_test() {
   let claims = make_test_claims("tenant", "doc", [DocRead, SummaryWrite], 2000)
-  jwt.validate_summary_access(claims, "tenant", "doc", 1500)
-  |> expect.to_be_ok()
+  let assert True =
+    result.is_ok(jwt.validate_summary_access(claims, "tenant", "doc", 1500))
 }
 
 pub fn format_error_test() {
-  jwt.format_error(claim_validation.TokenExpired(1000, 1500))
-  |> expect.to_equal("Token expired at 1000 (current time: 1500)")
+  let assert True =
+    jwt.format_error(claim_validation.TokenExpired(1000, 1500))
+    == "Token expired at 1000 (current time: 1500)"
 }
 
 pub fn error_to_http_code_test() {
-  jwt.error_to_http_code(claim_validation.TokenExpired(0, 0))
-  |> expect.to_equal(401)
-  jwt.error_to_http_code(claim_validation.TenantMismatch("", ""))
-  |> expect.to_equal(403)
-  jwt.error_to_http_code(claim_validation.DocumentMismatch("", ""))
-  |> expect.to_equal(403)
-  jwt.error_to_http_code(claim_validation.MissingScope(DocRead, []))
-  |> expect.to_equal(403)
-  jwt.error_to_http_code(claim_validation.MissingClaim(""))
-  |> expect.to_equal(401)
-  jwt.error_to_http_code(claim_validation.InvalidClaim("", ""))
-  |> expect.to_equal(401)
+  let assert True =
+    jwt.error_to_http_code(claim_validation.TokenExpired(0, 0)) == 401
+  let assert True =
+    jwt.error_to_http_code(claim_validation.TenantMismatch("", "")) == 403
+  let assert True =
+    jwt.error_to_http_code(claim_validation.DocumentMismatch("", "")) == 403
+  let assert True =
+    jwt.error_to_http_code(claim_validation.MissingScope(DocRead, [])) == 403
+  let assert True =
+    jwt.error_to_http_code(claim_validation.MissingClaim("")) == 401
+  let assert True =
+    jwt.error_to_http_code(claim_validation.InvalidClaim("", "")) == 401
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -221,15 +236,18 @@ pub fn error_to_http_code_test() {
 pub fn scope_string_roundtrip_test() {
   [DocRead, DocWrite, SummaryRead, SummaryWrite]
   |> list.each(fn(scope) {
-    types.scope_to_string(scope)
-    |> types.scope_from_string
-    |> expect.to_equal(Ok(scope))
+    let assert True =
+      types.scope_from_string(types.scope_to_string(scope)) == Ok(scope)
   })
 }
 
 pub fn scopes_from_strings_drops_unknown_test() {
-  types.scopes_from_strings(["doc:read", "bogus", "summary:write"])
-  |> expect.to_equal([DocRead, SummaryWrite])
+  let assert True =
+    types.scopes_from_strings(["doc:read", "bogus", "summary:write"])
+    == [
+      DocRead,
+      SummaryWrite,
+    ]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -249,13 +267,13 @@ pub fn mint_and_verify_signature_roundtrip_test() {
     )
   case signet.verify_signature(token, "secret") {
     Ok(claims) -> {
-      claims.tenant_id |> expect.to_equal("tenant-1")
-      claims.document_id |> expect.to_equal("doc-1")
-      claims.user.id |> expect.to_equal("user-1")
-      claims.expiration |> expect.to_equal(4600)
-      claims.scopes |> expect.to_equal([DocRead, DocWrite])
+      let assert True = claims.tenant_id == "tenant-1"
+      let assert True = claims.document_id == "doc-1"
+      let assert True = claims.user.id == "user-1"
+      let assert True = claims.expiration == 4600
+      let assert True = claims.scopes == [DocRead, DocWrite]
     }
-    Error(_) -> expect.to_be_true(False)
+    Error(_) -> panic as "Expected token signature to verify"
   }
 }
 
@@ -265,7 +283,7 @@ pub fn verify_signature_rejects_wrong_secret_test() {
     Error(jwt.BadSignature) -> True
     _ -> False
   }
-  rejected |> expect.to_be_true()
+  let assert True = rejected
 }
 
 pub fn verify_signature_rejects_malformed_token_test() {
@@ -273,19 +291,19 @@ pub fn verify_signature_rejects_malformed_token_test() {
     Error(jwt.BadFormat) -> True
     _ -> False
   }
-  rejected |> expect.to_be_true()
+  let assert True = rejected
 }
 
 pub fn extract_token_parses_bearer_and_basic_schemes_test() {
-  signet.extract_token("Bearer abc.def.ghi")
-  |> expect.to_equal(Ok("abc.def.ghi"))
-  signet.extract_token("Basic abc.def.ghi")
-  |> expect.to_equal(Ok("abc.def.ghi"))
+  let assert True =
+    signet.extract_token("Bearer abc.def.ghi") == Ok("abc.def.ghi")
+  let assert True =
+    signet.extract_token("Basic abc.def.ghi") == Ok("abc.def.ghi")
   let rejected = case signet.extract_token("Nonsense") {
     Error(jwt.BadFormat) -> True
     _ -> False
   }
-  rejected |> expect.to_be_true()
+  let assert True = rejected
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -306,8 +324,8 @@ pub fn validate_write_access_end_to_end_test() {
   case signet.verify_signature(token, "secret") {
     Ok(claims) -> {
       // valid write access within the token window
-      jwt.validate_write_access(claims, "tenant-1", "doc-1", 2000)
-      |> expect.to_equal(Ok(Nil))
+      let assert True =
+        jwt.validate_write_access(claims, "tenant-1", "doc-1", 2000) == Ok(Nil)
       // wrong tenant is rejected
       let tenant_ok = case
         jwt.validate_write_access(claims, "other", "doc-1", 2000)
@@ -315,8 +333,8 @@ pub fn validate_write_access_end_to_end_test() {
         Error(_) -> True
         Ok(_) -> False
       }
-      tenant_ok |> expect.to_be_true()
+      let assert True = tenant_ok
     }
-    Error(_) -> expect.to_be_true(False)
+    Error(_) -> panic as "Expected token signature to verify"
   }
 }
