@@ -3,7 +3,7 @@ version = "0.1.0"
 description = "Fluid Framework token primitives: claims, HS256 JWT crypto, and claim validation"
 licences = ["MIT"]
 repository = { type = "github", user = "tylerbutler", repo = "signet" }
-gleam = ">= 1.7.0"
+gleam = ">= 1.11.0"
 target = "erlang"
 
 [dependencies]
