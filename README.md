@@ -71,7 +71,9 @@ with `mise exec --`.
 
 These recipes use Trellis's built-in Gleam tasks for the root library. The
 separate Astro site remains under `website/`; `just docs` generates API docs,
-not the website. Signet remains a git-commit dependency, not a Hex publication.
+not the website. Signet's explicit Trellis `git_only` lifecycle preserves
+changelog, version, tag, and Git release behavior without Hex publishing.
+Consumers continue to use a pinned git-commit dependency.
 
 Tests use [Unitest](https://hexdocs.pm/unitest/) and native Gleam `assert`
 expressions. `just test` runs the full suite on both Erlang and Node.js. For

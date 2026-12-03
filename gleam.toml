@@ -16,3 +16,6 @@ unitest = ">= 1.6.1 and < 2.0.0"
 
 [tools.trellis]
 members = ["."]
+
+[tools.trellis.publish.lifecycle]
+default = "git_only"
