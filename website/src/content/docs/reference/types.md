@@ -1,9 +1,9 @@
 ---
-title: signet/types
+title: signet_fluid/types
 description: The Fluid document-token types — user identity, authorization scopes, and decoded claims — plus the scope string conversions.
 ---
 
-The `signet/types` module holds the token domain: a user identity, the
+The `signet_fluid/types` module holds the token domain: a user identity, the
 authorization scopes, and the decoded claims. `TokenClaims` mirrors the
 Fluid / Routerlicious wire shape, consolidated from `spillway/types`,
 `floodgate/auth`, and `levee_auth/token` (see ADR-007).

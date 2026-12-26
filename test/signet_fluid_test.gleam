@@ -2,10 +2,10 @@ import gleam/dict
 import gleam/list
 import gleam/option
 import gleam/result
-import signet
-import signet/claims as claim_validation
-import signet/jwt
-import signet/types.{DocRead, DocWrite, SummaryRead, SummaryWrite}
+import signet_fluid
+import signet_fluid/claims as claim_validation
+import signet_fluid/jwt
+import signet_fluid/types.{DocRead, DocWrite, SummaryRead, SummaryWrite}
 import unitest
 
 pub fn main() -> Nil {
@@ -256,7 +256,7 @@ pub fn scopes_from_strings_drops_unknown_test() {
 
 pub fn mint_and_verify_signature_roundtrip_test() {
   let token =
-    signet.mint_token(
+    signet_fluid.mint_token(
       "tenant-1",
       "doc-1",
       [DocRead, DocWrite],
@@ -265,7 +265,7 @@ pub fn mint_and_verify_signature_roundtrip_test() {
       1000,
       3600,
     )
-  case signet.verify_signature(token, "secret") {
+  case signet_fluid.verify_signature(token, "secret") {
     Ok(claims) -> {
       let assert True = claims.tenant_id == "tenant-1"
       let assert True = claims.document_id == "doc-1"
@@ -278,8 +278,9 @@ pub fn mint_and_verify_signature_roundtrip_test() {
 }
 
 pub fn verify_signature_rejects_wrong_secret_test() {
-  let token = signet.mint_token("t", "d", [DocRead], "u", "right", 1000, 3600)
-  let rejected = case signet.verify_signature(token, "wrong") {
+  let token =
+    signet_fluid.mint_token("t", "d", [DocRead], "u", "right", 1000, 3600)
+  let rejected = case signet_fluid.verify_signature(token, "wrong") {
     Error(jwt.BadSignature) -> True
     _ -> False
   }
@@ -287,7 +288,7 @@ pub fn verify_signature_rejects_wrong_secret_test() {
 }
 
 pub fn verify_signature_rejects_malformed_token_test() {
-  let rejected = case signet.verify_signature("not-a-jwt", "secret") {
+  let rejected = case signet_fluid.verify_signature("not-a-jwt", "secret") {
     Error(jwt.BadFormat) -> True
     _ -> False
   }
@@ -296,10 +297,10 @@ pub fn verify_signature_rejects_malformed_token_test() {
 
 pub fn extract_token_parses_bearer_and_basic_schemes_test() {
   let assert True =
-    signet.extract_token("Bearer abc.def.ghi") == Ok("abc.def.ghi")
+    signet_fluid.extract_token("Bearer abc.def.ghi") == Ok("abc.def.ghi")
   let assert True =
-    signet.extract_token("Basic abc.def.ghi") == Ok("abc.def.ghi")
-  let rejected = case signet.extract_token("Nonsense") {
+    signet_fluid.extract_token("Basic abc.def.ghi") == Ok("abc.def.ghi")
+  let rejected = case signet_fluid.extract_token("Nonsense") {
     Error(jwt.BadFormat) -> True
     _ -> False
   }
@@ -312,7 +313,7 @@ pub fn extract_token_parses_bearer_and_basic_schemes_test() {
 
 pub fn validate_write_access_end_to_end_test() {
   let token =
-    signet.mint_token(
+    signet_fluid.mint_token(
       "tenant-1",
       "doc-1",
       [DocRead, DocWrite],
@@ -321,7 +322,7 @@ pub fn validate_write_access_end_to_end_test() {
       1000,
       3600,
     )
-  case signet.verify_signature(token, "secret") {
+  case signet_fluid.verify_signature(token, "secret") {
     Ok(claims) -> {
       // valid write access within the token window
       let assert True =

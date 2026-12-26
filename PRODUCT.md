@@ -14,7 +14,7 @@ The primary reader is a **Fluid Framework developer** — someone building on Fl
 
 A secondary reader is the **internal Fluid-stack engineer** — on Levee, Floodgate, spillway, or levee_auth — consolidating onto signet as the one shared token codebase. They already know the domain; the site is their reference and their justification for the migration.
 
-The site is not published for a package-registry audience. signet is consumed as a **git-commit dependency** (a pinned `ref` in `gleam.toml`), never from Hex, so the docs teach installation by commit pin, not by registry install.
+The site is not published for a package-registry audience. signet's Gleam package, `signet_fluid`, is consumed as a **git-commit dependency** (a pinned `ref` in `gleam.toml`), never from Hex, so the docs teach installation by commit pin, not by registry install.
 
 ## Product Purpose
 

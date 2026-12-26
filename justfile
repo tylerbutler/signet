@@ -30,7 +30,7 @@ format-check:
 check:
     trellis run check --target all
 
-# Generate local API documentation in build/dev/docs/signet.
+# Generate local API documentation in build/dev/docs/signet_fluid.
 docs:
     trellis run docs
 

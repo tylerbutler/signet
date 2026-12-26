@@ -7,8 +7,8 @@ const pinnedRef = "FULL_COMMIT_SHA";
 
 // Rendered via set:html so Astro doesn't parse the literal Gleam / TOML braces
 // as JSX expressions.
-const authorizeCode = `<span class="c-kw">import</span> signet/jwt
-<span class="c-kw">import</span> signet/claims
+const authorizeCode = `<span class="c-kw">import</span> signet_fluid/jwt
+<span class="c-kw">import</span> signet_fluid/claims
 
 <span class="c-kw">pub fn</span> <span class="c-fn">authorize</span>(token, secret, tenant, doc, now) {
   <span class="c-kw">case</span> jwt.<span class="c-fn">verify_signature</span>(token, secret) {
@@ -18,7 +18,7 @@ const authorizeCode = `<span class="c-kw">import</span> signet/jwt
 }`;
 
 const tomlCode = `[dependencies]
-signet = { git = <span class="c-str">"${repo}.git"</span>, ref = <span class="c-str">"${pinnedRef}"</span> }`;
+signet_fluid = { git = <span class="c-str">"${repo}.git"</span>, ref = <span class="c-str">"${pinnedRef}"</span> }`;
 ---
 
 <Landing>
@@ -185,7 +185,8 @@ signet = { git = <span class="c-str">"${repo}.git"</span>, ref = <span class="c-
       <div class="install__copy">
         <h2>Add it by commit.</h2>
         <p class="lede">
-          signet isn't on Hex. You pin a commit in <code>gleam.toml</code>, so mint
+          The package is <code>signet_fluid</code>, not the existing Hex package
+          <code>signet</code>. You pin a commit in <code>gleam.toml</code>, so mint
           and verify stay byte-for-byte reproducible across every stack that
           depends on it.
         </p>
