@@ -1,8 +1,8 @@
 //// HS256 JWT signing, verification, and compatibility claim validators.
 ////
-//// Validation delegates to `signet/claims`. Import validation error
+//// Validation delegates to `signet_fluid/claims`. Import validation error
 //// constructors from that module; Gleam cannot re-export constructors.
-//// Browser claim-only code should import `signet/claims`, not this module.
+//// Browser claim-only code should import `signet_fluid/claims`, not this module.
 
 import gleam/bit_array
 import gleam/crypto
@@ -14,13 +14,13 @@ import gleam/option.{None}
 import gleam/result
 import gleam/string
 
-import signet/claims
-import signet/types.{
+import signet_fluid/claims
+import signet_fluid/types.{
   type Scope, type TokenClaims, TokenClaims, User, scopes_from_strings,
   scopes_to_strings,
 }
 
-/// Alias of the single error type in `signet/claims`. Import constructors there.
+/// Alias of the single error type in `signet_fluid/claims`. Import constructors there.
 pub type JwtValidationError =
   claims.JwtValidationError
 

@@ -8,7 +8,7 @@ types**, **HS256** signing and verification, and a set of **claim validators**.
 This page takes you from zero to a verified, validated token.
 
 :::caution[Validation constructor migration]
-Validation errors now belong to `signet/claims`. Import that module and change
+Validation errors now belong to `signet_fluid/claims`. Import that module and change
 `jwt.TokenExpired`, `jwt.TenantMismatch`, `jwt.DocumentMismatch`,
 `jwt.MissingScope`, `jwt.MissingClaim`, and `jwt.InvalidClaim` to `claims.*`
 in both expressions and patterns. Existing `jwt` validation functions and
@@ -18,16 +18,24 @@ by Gleam.
 
 ## Install
 
-signet is not published to Hex. You depend on it by **pinning a commit** in your
-`gleam.toml` — so every build resolves the exact same token code, byte for byte.
+signet's Gleam package is named `signet_fluid` to avoid conflicting with the
+existing `signet` package. It is not published to Hex. You depend on it by
+**pinning a commit** in your `gleam.toml` — so every build resolves the exact same
+token code, byte for byte.
 
 ```toml title="gleam.toml"
 [dependencies]
-signet = { git = "https://github.com/tylerbutler/signet.git", ref = "FULL_COMMIT_SHA" }
+signet_fluid = { git = "https://github.com/tylerbutler/signet.git", ref = "FULL_COMMIT_SHA" }
 ```
 
-Replace `FULL_COMMIT_SHA` with a full commit SHA containing `signet/claims`.
-Older pins from before the extraction do not provide that module.
+Replace `FULL_COMMIT_SHA` with a full commit SHA containing the `signet_fluid`
+package rename. Older pins still use the `signet` package name and module paths.
+
+When migrating, change the dependency key from `signet` to `signet_fluid` and
+replace `import signet` / `import signet/...` with `import signet_fluid` /
+`import signet_fluid/...`. Update root-module calls from `signet.*` to
+`signet_fluid.*`, or alias the import with `import signet_fluid as signet`.
+The repository URL and token behavior are unchanged.
 
 Then fetch it:
 
@@ -44,11 +52,11 @@ verify reproducible across every stack that depends on signet.
 ## Mint a token
 
 `mint_token` builds a strict HS256 token (version `"1.0"`) with a random `jti`.
-Scopes are typed — import the ones you need from `signet/types`.
+Scopes are typed — import the ones you need from `signet_fluid/types`.
 
 ```gleam title="mint.gleam"
-import signet/jwt
-import signet/types.{DocRead, DocWrite}
+import signet_fluid/jwt
+import signet_fluid/types.{DocRead, DocWrite}
 
 pub fn issue(secret: String, now: Int) -> String {
   jwt.mint_token(
@@ -70,8 +78,8 @@ and parses the payload into `TokenClaims`. It does **not** check tenant,
 document, or expiry — that is the validators' job, kept deliberately separate.
 
 ```gleam title="verify.gleam"
-import signet/jwt
-import signet/types.{type TokenClaims}
+import signet_fluid/jwt
+import signet_fluid/types.{type TokenClaims}
 
 pub fn read_claims(token: String, secret: String) -> Result(TokenClaims, Nil) {
   case jwt.verify_signature(token, secret) {
@@ -87,7 +95,7 @@ out of an `Authorization` header — both the Routerlicious `Basic` scheme and a
 conventional `Bearer` scheme.
 
 ```gleam
-import signet/jwt
+import signet_fluid/jwt
 
 let assert Ok(token) = jwt.extract_token("Bearer " <> raw_jwt)
 ```
@@ -100,8 +108,8 @@ validators compose: `validate_write_access` runs the connection checks
 
 ```gleam title="authorize.gleam"
 import gleam/result
-import signet/claims
-import signet/jwt
+import signet_fluid/claims
+import signet_fluid/jwt
 
 pub fn authorize_write(
   token: String,
@@ -131,8 +139,8 @@ case claims.validate_write_access(token_claims, tenant, document, now) {
 }
 ```
 
-For browser claim-only code, import `signet/claims` and `signet/types` without
-`signet/jwt` or the root `signet` module. The pure modules do not load
+For browser claim-only code, import `signet_fluid/claims` and `signet_fluid/types` without
+`signet_fluid/jwt` or the root `signet_fluid` module. The pure modules do not load
 `node:crypto`; the crypto modules still do. Claim validation expects trusted
 claims and does not verify a JWT signature. This extraction adds no browser
 signing or signature-verification support.
@@ -146,5 +154,5 @@ catch it.
 
 ## Next
 
-- **[signet/types](/reference/types/)** — the claim, user, and scope types.
-- **[signet/jwt](/reference/jwt/)** — every crypto and validation function, with signatures.
+- **[signet_fluid/types](/reference/types/)** — the claim, user, and scope types.
+- **[signet_fluid/jwt](/reference/jwt/)** — every crypto and validation function, with signatures.

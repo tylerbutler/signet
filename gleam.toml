@@ -1,4 +1,4 @@
-name = "signet"
+name = "signet_fluid"
 version = "0.1.0"
 description = "Fluid Framework token primitives: claims, HS256 JWT crypto, and claim validation"
 licences = ["MIT"]

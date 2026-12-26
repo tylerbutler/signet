@@ -1,9 +1,9 @@
 ---
-title: signet/jwt
+title: signet_fluid/jwt
 description: HS256 signing and verification plus the Fluid claim validators — connection, read, write, and summary access — with their error types and HTTP mappings.
 ---
 
-`signet/jwt` is two halves that stay deliberately separate: **crypto** (verify an
+`signet_fluid/jwt` is two halves that stay deliberately separate: **crypto** (verify an
 HS256 signature, mint a token, pull a JWT off an `Authorization` header) and
 **claim validation** (does this token match the request, and is it still valid).
 Verify first, then validate.
@@ -11,20 +11,20 @@ Verify first, then validate.
 Built on `gleam_crypto` — HMAC-SHA256 and constant-time comparison, no FFI.
 
 :::caution[Migration: validation constructors moved]
-Validation now lives in the pure `signet/claims` module. Import its constructors
+Validation now lives in the pure `signet_fluid/claims` module. Import its constructors
 in expressions and patterns: change `jwt.TokenExpired`, `jwt.TenantMismatch`,
 `jwt.DocumentMismatch`, `jwt.MissingScope`, `jwt.MissingClaim`, and
-`jwt.InvalidClaim` to `claims.*` after adding `import signet/claims`.
+`jwt.InvalidClaim` to `claims.*` after adding `import signet_fluid/claims`.
 Gleam cannot re-export constructors.
 
 `jwt.JwtValidationError` and `jwt.JwtValidationResult(a)` are aliases of the
-single types in `signet/claims`; all `jwt` validation functions still forward
+single types in `signet_fluid/claims`; all `jwt` validation functions still forward
 there. Crypto APIs and validation behavior are unchanged.
 :::
 
-For browser claim-only code, import `signet/claims` and `signet/types` directly.
+For browser claim-only code, import `signet_fluid/claims` and `signet_fluid/types` directly.
 Their generated JavaScript import graph avoids `node:crypto`. This module and
-the root `signet` convenience module still load `gleam_crypto`; browser crypto
+the root `signet_fluid` convenience module still load `gleam_crypto`; browser crypto
 support is not provided by this extraction. Validation alone does not verify a
 signature or authenticate untrusted claims.
 
@@ -83,8 +83,8 @@ pub type JwtCryptoError {
 
 ## Validation
 
-The following API is available directly from `signet/claims`; the functions in
-`signet/jwt` are compatibility forwards. Each validator returns
+The following API is available directly from `signet_fluid/claims`; the functions in
+`signet_fluid/jwt` are compatibility forwards. Each validator returns
 `Result(Nil, JwtValidationError)`. They compose, so the higher-level ones run
 the lower-level checks first.
 
@@ -129,7 +129,7 @@ The order is the spec's (Fluid protocol section 3.3):
 
 ### `JwtValidationError`
 
-Defined only in `signet/claims` (aliased as `jwt.JwtValidationError`):
+Defined only in `signet_fluid/claims` (aliased as `jwt.JwtValidationError`):
 
 ```gleam
 pub type JwtValidationError {
@@ -163,6 +163,6 @@ error to a status:
 
 ## Convenience re-exports
 
-The top-level `signet` module re-exports the most-used API — `verify_signature`,
+The top-level `signet_fluid` module re-exports the most-used API — `verify_signature`,
 `extract_token`, `mint_token`, and the `TokenClaims` / `User` / `Scope` types —
-so common code can `import signet` and skip the submodule paths.
+so common code can `import signet_fluid` and skip the submodule paths.

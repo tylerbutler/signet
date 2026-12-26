@@ -1,9 +1,9 @@
 import gleam/dict
 import gleam/list
 import gleam/option
-import signet/claims
-import signet/jwt
-import signet/types.{
+import signet_fluid/claims
+import signet_fluid/jwt
+import signet_fluid/types.{
   type Scope, DocRead, DocWrite, SummaryWrite, TokenClaims, User,
 }
 

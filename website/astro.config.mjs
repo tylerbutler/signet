@@ -34,8 +34,8 @@ export default defineConfig({
         {
           label: "Reference",
           items: [
-            { label: "signet/types", slug: "reference/types" },
-            { label: "signet/jwt", slug: "reference/jwt" },
+            { label: "signet_fluid/types", slug: "reference/types" },
+            { label: "signet_fluid/jwt", slug: "reference/jwt" },
           ],
         },
       ],

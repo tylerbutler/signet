@@ -1,17 +1,17 @@
 //// Pure validation of already-decoded Fluid document-token claims.
 ////
 //// This module does not verify signatures. Obtain trusted claims before
-//// validating them. Import this module and `signet/types` for browser code;
-//// `signet/jwt` and the root `signet` module also load cryptographic code.
+//// validating them. Import this module and `signet_fluid/types` for browser code;
+//// `signet_fluid/jwt` and the root `signet_fluid` module also load cryptographic code.
 
 import gleam/int
 import gleam/list
 import gleam/result
-import signet/types.{
+import signet_fluid/types.{
   type Scope, type TokenClaims, DocRead, DocWrite, SummaryWrite, scope_to_string,
 }
 
-/// Claim validation errors, shared with the `signet/jwt` compatibility API.
+/// Claim validation errors, shared with the `signet_fluid/jwt` compatibility API.
 pub type JwtValidationError {
   /// Token has expired
   TokenExpired(expired_at: Int, current_time: Int)
